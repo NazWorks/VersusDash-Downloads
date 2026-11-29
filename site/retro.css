@@ -37,8 +37,7 @@
 }
 .retro-site h1,
 .retro-site h2,
-.retro-site h3,
-.retro-site .wordmark {
+.retro-site h3 {
   font-family: Georgia, serif;
   font-weight: 700;
   letter-spacing: -.025em;
