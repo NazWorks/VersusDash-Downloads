@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - site/**
+      - tests/test_web_e2e.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -32,3 +33,25 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+  smoke:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned Obscura
+        shell: bash
+        run: |
+          archive=obscura-x86_64-linux.tar.gz
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.7/$archive" \
+            --output "$RUNNER_TEMP/$archive"
+          cd "$RUNNER_TEMP"
+          echo "11b53d27cd743e00e196e216920e7f3f794cf378e3f1792b8d25d3beabaf9cad  $archive" | sha256sum --check
+          mkdir -p obscura-bin
+          tar -xzf "$archive" -C obscura-bin
+          echo "$RUNNER_TEMP/obscura-bin" >> "$GITHUB_PATH"
+      - name: Test the deployed sites
+        run: python3 tests/test_web_e2e.py
